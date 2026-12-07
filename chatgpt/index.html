@@ -276,7 +276,7 @@ function render(data, sessionUser){
   document.getElementById('result').style.display='block';
 }
 async function checkSub(){
-  clearError();
+  clearError(); let keepSession=false;
   const btn=document.getElementById('checkBtn'); btn.disabled=true; btn.textContent=t('checking');
   try{
     let session;
@@ -287,7 +287,12 @@ async function checkSub(){
     const sessionUser = session.user || {};
     let data;
     if(proxyUrl){
-      const r=await fetch(proxyUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:token})});
+      let r;
+      try{
+        const ctl=new AbortController(); const tm=setTimeout(()=>ctl.abort(),30000);
+        try{ r=await fetch(proxyUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:token}),signal:ctl.signal}); }
+        finally{ clearTimeout(tm); }
+      }catch(e){ showError('Proxy ('+proxyUrl+') ကို ချိတ်ဆက်မရပါ: '+(e&&e.name==='AbortError'?'timeout (30s)':(e&&e.message)||e)+'\nProxy server ပိတ်နေ/ပျက်နေနိုင်သည်။'); keepSession=true; return; }
       if(!r.ok){ const t2=await r.text().catch(()=> ''); if(r.status===403){ showError(t('errProxy403')); return; } showError('Proxy error ('+r.status+'): '+t2.slice(0,300)+'\n'+t('errProxySuffix')); return; }
       const text=await r.text();
       try{ data=JSON.parse(text); }
@@ -299,7 +304,7 @@ async function checkSub(){
     }
     render(data, sessionUser);
   } finally {
-    document.getElementById('session').value='';
+    if(!keepSession) document.getElementById('session').value='';
     btn.disabled=false; btn.textContent=t('checkBtn');
   }
 }

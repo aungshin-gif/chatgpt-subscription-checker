@@ -175,13 +175,14 @@ document.addEventListener('click',function(e){ const w=document.querySelector('.
 // Hub link: Pages serves the hub at the repo root ('../' from /chatgpt/),
 // the VPS serves it at /star.
 const backLink=document.getElementById('backLink');
-if(backLink) backLink.href = location.hostname.endsWith('github.io') ? '../' : '/star';
+const onPages = location.hostname === 'payhubgptchk.my.id' || location.hostname.endsWith('github.io');
+if(backLink) backLink.href = onPages ? '../' : '/star';
 // Which proxy to call:
 // - Page served by the VPS itself (/checker): relative '/check' on the same
 //   origin — the browser never sees any other URL or the upstream endpoint.
 // - Page on GitHub Pages: the absolute VPS proxy URL (same domain as the
 //   VPS-served page, so it reveals nothing extra).
-const DEFAULT_PROXY_URL = location.hostname.endsWith('github.io')
+const DEFAULT_PROXY_URL = onPages
   ? 'https://redeem.gamepayhub.shop/check'
   : '/check';
 const proxyUrl = (localStorage.getItem('cg_proxy_url') || '').trim() || DEFAULT_PROXY_URL;

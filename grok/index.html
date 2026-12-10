@@ -182,10 +182,11 @@ function serverErr(m){
 // Hub link: Pages serves the hub at the repo root ('../' from /grok/),
 // the VPS serves it at /star.
 const backLink=document.getElementById('backLink');
-if(backLink) backLink.href = location.hostname.endsWith('github.io') ? '../' : '/star';
+const onPages = location.hostname === 'payhubgptchk.my.id' || location.hostname.endsWith('github.io');
+if(backLink) backLink.href = onPages ? '../' : '/star';
 
 // Check endpoint: relative on the VPS, absolute on GitHub Pages.
-const GROK_CHECK_URL = location.hostname.endsWith('github.io')
+const GROK_CHECK_URL = onPages
   ? 'https://redeem.gamepayhub.shop/grok-check'
   : '/grok-check';
 

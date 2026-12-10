@@ -118,8 +118,7 @@
     <div class="logo-col reveal">
       <div class="logo-wrap" id="logoWrap">
         <div class="logo-halo" aria-hidden="true"></div>
-        <!-- Absolute Pages URL: the VPS serves this page at /star, so a relative karinas.jpg would resolve to /karinas.jpg on redeem.gamepayhub.shop (404 — Caddy routes that to the redeem site, not the proxy). The absolute URL works on both Pages and VPS. -->
-        <div class="logo-ring"><img src="https://aungshin-gif.github.io/chatgpt-subscription-checker/karinas.jpg" alt="Karinas"></div>
+        <div class="logo-ring"><img id="hubLogo" src="karinas.jpg" alt="Karinas"></div>
       </div>
       <h1>★ Star Checking</h1>
       <p class="sub" data-i18n="hubSub">All your subscription checks in one place — tap to choose.</p>
@@ -255,9 +254,11 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ closeModa
 
 // Links: on GitHub Pages the checkers live at /chatgpt/ and /grok/;
 // on the VPS they live at /checker and /grok.
-if(!location.hostname.endsWith('github.io')){
+const onPages = location.hostname === 'payhubgptchk.my.id' || location.hostname.endsWith('github.io');
+if(!onPages){
   document.getElementById('linkChatgpt').href = '/checker';
   document.getElementById('linkGrok').href = '/grok';
+  document.getElementById('hubLogo').src = 'https://aungshin-gif.github.io/chatgpt-subscription-checker/karinas.jpg';
 }
 applyLang();
 </script>

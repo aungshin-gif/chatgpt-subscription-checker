@@ -186,6 +186,9 @@ const DEFAULT_PROXY_URL = onPages
   ? 'https://redeem.gamepayhub.shop/check'
   : '/check';
 const proxyUrl = (localStorage.getItem('cg_proxy_url') || '').trim() || DEFAULT_PROXY_URL;
+// The built-in VPS proxy parses the JSON body regardless of its content type.
+// A plain-text content type lets hosted pages use it without a CORS preflight.
+const proxyContentType = onPages && proxyUrl === DEFAULT_PROXY_URL ? 'text/plain;charset=UTF-8' : 'application/json';
 
 async function copySessionUrl(){
   const url = 'https://chatgpt.com/api/auth/session';
@@ -291,7 +294,7 @@ async function checkSub(){
       let r;
       try{
         const ctl=new AbortController(); const tm=setTimeout(()=>ctl.abort(),30000);
-        try{ r=await fetch(proxyUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken:token}),signal:ctl.signal}); }
+        try{ r=await fetch(proxyUrl,{method:'POST',headers:{'Content-Type':proxyContentType},body:JSON.stringify({accessToken:token}),signal:ctl.signal}); }
         finally{ clearTimeout(tm); }
       }catch(e){ showError('Proxy ('+proxyUrl+') ကို ချိတ်ဆက်မရပါ: '+(e&&e.name==='AbortError'?'timeout (30s)':(e&&e.message)||e)+'\nProxy server ပိတ်နေ/ပျက်နေနိုင်သည်။'); keepSession=true; return; }
       if(!r.ok){ const t2=await r.text().catch(()=> ''); if(r.status===403){ showError(t('errProxy403')); return; } showError('Proxy error ('+r.status+'): '+t2.slice(0,300)+'\n'+t('errProxySuffix')); return; }
